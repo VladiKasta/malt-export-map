@@ -1,6 +1,6 @@
 <?php
 // Разместить на сайте Битрикса: /api/export.php (UTF-8 без BOM).
-// Публичное чтение: инфоблок 99 — сырьё, 100 — страны экспорта.
+// Публичное чтение: инфоблок 63 — сырьё, 64 — страны экспорта.
 
 $exportBufferLevel = ob_get_level();
 ob_start();
@@ -48,8 +48,8 @@ try {
         throw new \RuntimeException('Не удалось подключить модуль iblock');
     }
 
-    $productsIblockId = 99;
-    $countriesIblockId = 100;
+    $productsIblockId = 63;
+    $countriesIblockId = 64;
 
     foreach ([$productsIblockId, $countriesIblockId] as $iblockId) {
         $iblock = \CIBlock::GetByID($iblockId)->Fetch();
@@ -79,7 +79,7 @@ try {
     }
     if ($productsProperty['PROPERTY_TYPE'] !== 'E' || $productsProperty['MULTIPLE'] !== 'Y'
         || (int) $productsProperty['LINK_IBLOCK_ID'] !== $productsIblockId) {
-        throw new \RuntimeException('PRODUCTS должно быть множественной привязкой к инфоблоку 99');
+        throw new \RuntimeException('PRODUCTS должно быть множественной привязкой к инфоблоку ' . $productsIblockId);
     }
 
     $loadElements = static function ($iblockId, $propertyCode) {

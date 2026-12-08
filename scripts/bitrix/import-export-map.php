@@ -11,8 +11,8 @@
             throw new \RuntimeException('Не удалось подключить модуль iblock');
         }
 
-        $productsIblockId = 99;
-        $countriesIblockId = 100;
+        $productsIblockId = 63;
+        $countriesIblockId = 64;
 
         $products = [
             'malt' => ['Солод', '#E9AE16', 100],
