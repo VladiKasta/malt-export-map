@@ -1,5 +1,4 @@
 import { computed, ref, type Ref } from 'vue'
-import { countryNamesRu } from '../constants/worldMap'
 import type { MapCountry } from '../types/types'
 
 export function useCountrySelection(
@@ -35,7 +34,7 @@ export function useCountrySelection(
 			.filter(country => country.products.length > 0 && country.code)
 			.map(country => ({
 				code: country.code,
-				name: countryNamesRu[country.code] ?? country.name,
+				name: country.name,
 			}))
 	)
 

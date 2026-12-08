@@ -1,34 +1,58 @@
-import type { Product } from '../types/types'
+import type { ExportCountry, ExportData, Product } from '../types/types'
 
-const products: readonly Product[] = ['malt', 'hops', 'barley', 'wheat', 'chickpeas']
-
-function isProduct(value: unknown): value is Product {
-	return typeof value === 'string' && products.some(product => product === value)
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export default function parseExportData(
 	data: unknown,
 	allowedCountryCodes: ReadonlySet<string>
-): Record<string, Product[]> {
-	if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-		throw new Error('Некорректные данные экспорта')
+): ExportData {
+	if (!isRecord(data) || !Array.isArray(data.products) || !Array.isArray(data.countries)) {
+		throw new Error('API должно вернуть массивы products и countries')
 	}
 
-	const result: Record<string, Product[]> = {}
-
-	for (const [countryCode, value] of Object.entries(data)) {
-		// Проверка кода страны
-		if (!allowedCountryCodes.has(countryCode)) {
-			throw new Error(`Неизвестный код страны: ${countryCode}`)
+	const productCodes = new Set<string>()
+	const products: Product[] = data.products.map(value => {
+		if (
+			!isRecord(value) ||
+			typeof value.code !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(value.code) ||
+			typeof value.name !== 'string' || !value.name.trim() ||
+			typeof value.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(value.color) ||
+			(value.sort !== undefined && (typeof value.sort !== 'number' || !Number.isFinite(value.sort)))
+		) {
+			throw new Error('Некорректный вид сырья: нужны code, name, color (#RRGGBB) и числовой sort при его наличии')
 		}
-
-		// Проверка продукции
-		if (!Array.isArray(value) || !value.every(isProduct)) {
-			throw new Error(`Некорректная продукция для страны ${countryCode}`)
+		if (productCodes.has(value.code)) {
+			throw new Error(`Повторяющийся код сырья: ${value.code}`)
 		}
+		productCodes.add(value.code)
+		return { code: value.code, name: value.name.trim(), color: value.color, sort: value.sort ?? 500 }
+	})
+	products.sort((a, b) => a.sort - b.sort)
 
-		result[countryCode] = value
+	const countries = new Map<string, ExportCountry>()
+	for (const value of data.countries) {
+		if (!isRecord(value) || typeof value.code !== 'string' || !allowedCountryCodes.has(value.code)) {
+			throw new Error(`Неизвестный или некорректный код страны: ${isRecord(value) ? String(value.code) : ''}`)
+		}
+		if (countries.has(value.code)) {
+			throw new Error(`Повторяющийся код страны: ${value.code}`)
+		}
+		if (typeof value.name !== 'string' || !value.name.trim()) {
+			throw new Error(`Не задано название страны ${value.code}`)
+		}
+		if (!Array.isArray(value.products) || !value.products.every(
+			(code): code is string => typeof code === 'string' && productCodes.has(code)
+		)) {
+			throw new Error(`Некорректное или неизвестное сырьё для страны ${value.code}`)
+		}
+		const selectedCodes = new Set(value.products)
+		countries.set(value.code, {
+			name: value.name.trim(),
+			products: products.filter(product => selectedCodes.has(product.code)).map(product => product.code),
+		})
 	}
 
-	return result
+	return { products, countries: Object.fromEntries(countries) }
 }

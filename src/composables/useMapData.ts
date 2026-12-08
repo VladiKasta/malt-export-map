@@ -1,6 +1,6 @@
-import { onMounted, ref, shallowRef } from 'vue'
-import { fetchExportData, type ExportData } from '../api/exportApi'
-import type { CountryProperties } from '../types/types'
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { fetchExportData } from '../api/exportApi'
+import type { CountryProperties, ExportData } from '../types/types'
 import type { CountriesGeoJson } from '../types/worldMap'
 
 export function useMapData() {
@@ -8,7 +8,11 @@ export function useMapData() {
 	const loading = ref(true)
 	const error = ref('')
 
-	const exportData = ref<ExportData>({})
+	const exportData = ref<ExportData>({ products: [], countries: {} })
+
+	const products = computed(() => exportData.value.products)
+	const productNames = computed(() => Object.fromEntries(products.value.map(product => [product.code, product.name])))
+	const productColors = computed(() => Object.fromEntries(products.value.map(product => [product.code, product.color])))
 
 	function getCountryCode(properties: CountryProperties): string {
 		return String(properties.code || properties['ISO3166-1-Alpha-2'] || '').toUpperCase()
@@ -40,5 +44,5 @@ export function useMapData() {
 		}
 	})
 
-	return { geojson, loading, error, exportData }
+	return { geojson, loading, error, exportData, products, productNames, productColors }
 }

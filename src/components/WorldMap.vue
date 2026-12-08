@@ -4,13 +4,13 @@ import { useCountryPopup } from '../composables/useCountryPopup'
 import { useMapData } from '../composables/useMapData'
 import { useMapGeometry } from '../composables/useMapGeometry'
 import { useMapNavigation } from '../composables/useMapNavigation'
-import { countryNamesRu, height, productColors, productNames, width } from '../constants/worldMap'
+import { height, width } from '../constants/worldMap'
 import getMarkerPosition from '../functions/getMarkerPosition'
 import CountryDropdown from './CountryDropdown.vue'
 import MapControls from './MapControls.vue'
 import MapLegend from './MapLegend.vue'
 
-const { geojson, loading, error, exportData } = useMapData()
+const { geojson, loading, error, exportData, products, productNames, productColors } = useMapData()
 const { countries, countriesWithMarkers, pathGenerator } = useMapGeometry(geojson, exportData)
 
 const {
@@ -182,7 +182,7 @@ const { mapRef, popupRef, popupStyle, updatePopupPosition } = useCountryPopup(
 				</button>
 
 				<h3 class="country-popup__title">
-					{{ countryNamesRu[popupCountry.code] ?? popupCountry.name }}
+					{{ popupCountry.name }}
 				</h3>
 
 				<p class="country-popup__subtitle">Состав поставок</p>
@@ -204,8 +204,7 @@ const { mapRef, popupRef, popupStyle, updatePopupPosition } = useCountryPopup(
 		</Transition>
 
 		<MapLegend
-			:product-names="productNames"
-			:product-colors="productColors"
+			:products="products"
 		></MapLegend>
 	</div>
 </template>

@@ -1,7 +1,7 @@
 import { geoCentroid, geoEqualEarth, geoPath, type GeoProjection } from 'd3-geo'
 import { computed, type Ref } from 'vue'
-import type { ExportData } from '../api/exportApi'
-import { width, height } from '../constants/worldMap'
+import type { ExportData } from '../types/types'
+import { countryNamesRu, width, height } from '../constants/worldMap'
 import type { MapCountry } from '../types/types'
 import type { CountriesGeoJson } from '../types/worldMap'
 
@@ -25,15 +25,13 @@ export function useMapGeometry(geojson: Ref<CountriesGeoJson | null>, exportData
 
 			const code = String(props.code || props['ISO3166-1-Alpha-2'] || '').toUpperCase()
 
-			const center = projection(geoCentroid(feature))
-
 			return {
 				id: index,
-				name: String(props.name || props.ADMIN || ''),
+				name: exportData.value.countries[code]?.name ?? countryNamesRu[code] ?? String(props.name || props.ADMIN || ''),
 				code,
 				path: pathGenerator(feature),
 				center: projection(geoCentroid(feature)),
-				products: exportData.value[code] || [],
+				products: exportData.value.countries[code]?.products ?? [],
 				feature,
 			}
 		})

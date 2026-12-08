@@ -1,0 +1,9 @@
+{
+  "products": [
+    { "code": "malt", "name": "Солод", "color": "#E9AE16", "sort": 100 },
+    { "code": "lentils", "name": "Чечевица", "color": "#809943", "sort": 200 }
+  ],
+  "countries": [
+    { "code": "KZ", "name": "Казахстан", "products": ["malt", "lentils"] }
+  ]
+}

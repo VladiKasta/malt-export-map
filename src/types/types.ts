@@ -1,6 +1,3 @@
-/* export const Country = {
-	center:
-} */
 import type { Feature, MultiPolygon, Polygon } from 'geojson'
 
 export interface MapCountry {
@@ -9,7 +6,7 @@ export interface MapCountry {
 	name: string
 	code: string
 	path: string | null
-	products: Product[]
+	products: string[]
 	feature: Feature<Polygon | MultiPolygon, CountryProperties>
 }
 
@@ -19,4 +16,24 @@ export interface CountryProperties {
 	[key: string]: unknown // на случай дополнительных полей
 }
 
-export type Product = 'malt' | 'hops' | 'barley' | 'wheat' | 'chickpeas'
+export interface Product {
+	code: string
+	name: string
+	color: string
+	sort: number
+}
+
+export interface ExportCountry {
+	name: string
+	products: string[]
+}
+
+export interface ExportData {
+	products: Product[]
+	countries: Record<string, ExportCountry>
+}
+
+export interface ExportApiResponse {
+	products: Product[]
+	countries: (ExportCountry & { code: string })[]
+}

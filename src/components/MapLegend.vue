@@ -1,27 +1,26 @@
 <script setup lang="ts">
-import { defineProps } from 'vue'
 import type { Product } from '../types/types'
 
-const props = defineProps<{
-	productNames: Record<Product, string>
-	productColors: Record<Product, string>
+defineProps<{
+	products: Product[]
 }>()
 </script>
 
 <template>
-	<div class="map-legend">
+	<div class="map-legend"
+		:style="{ '--legend-rows': Math.max(1, Math.ceil(products.length / 3)) }">
 		<div
-			v-for="(color, product) in productColors"
-			:key="product"
+			v-for="product in products"
+			:key="product.code"
 			class="map-legend__item"
 		>
 			<span
 				class="map-legend__marker"
-				:style="{ backgroundColor: color }"
+				:style="{ backgroundColor: product.color }"
 			/>
 
 			<span class="map-legend__label">
-				{{ productNames[product] }}
+				{{ product.name }}
 			</span>
 		</div>
 	</div>
@@ -30,6 +29,7 @@ const props = defineProps<{
 <style>
 .map-legend {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 20px;
@@ -44,7 +44,8 @@ const props = defineProps<{
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	white-space: nowrap;
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 .map-legend__marker {
@@ -67,7 +68,7 @@ const props = defineProps<{
 	.map-legend {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		grid-template-rows: repeat(2, auto);
+		grid-template-rows: repeat(var(--legend-rows), auto);
 		grid-auto-flow: column;
 		gap: 16px 8px;
 	}
